@@ -26,8 +26,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+
             SSAYoflineTheme {
-                var isLoggedIn by remember { mutableStateOf(false) }
+                val initialCookies = CookieManager.getInstance().getCookie("https://lk.ssau.ru")
+                var isLoggedIn by remember { mutableStateOf(!initialCookies.isNullOrEmpty()) }
+
                 var resultText by remember { mutableStateOf("Загружаем данные...") }
 
                 LaunchedEffect(isLoggedIn) {
@@ -120,10 +123,17 @@ fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
                             if (url != null) {
                                 currentUrl = url
                                 // Если зашли в ЛК и это уже не страница логина
-                                if (url.startsWith("https://lk.ssau.ru") && !url.contains("login")) {
+                                if (url.startsWith("https://lk.ssau.ru") && !url.substringBefore("?").contains("/login")) {
                                     cookieManager.flush()
                                     onLoginSuccess()
                                 }
+                            }
+                        }
+                        override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                            super.doUpdateVisitedHistory(view, url, isReload)
+                            if (url != null && url.contains("lk.ssau.ru") && !url.substringBefore("?").contains("/login")) {
+                                cookieManager.flush()
+                                onLoginSuccess()
                             }
                         }
                     }
