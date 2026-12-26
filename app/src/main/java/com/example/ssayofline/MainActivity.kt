@@ -127,14 +127,14 @@ fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
                             if (url != null) {
                                 currentUrl = url
                                 // Если зашли в ЛК и это уже не страница логина
-                                if (url.startsWith("https://ssau.ru") && !url.contains("login")) {
+                                if (url.startsWith("https://lk.ssau.ru") && !url.contains("login")) {
                                     cookieManager.flush()
                                     onLoginSuccess()
                                 }
                             }
                         }
                     }
-                    loadUrl("https://ssau.ru")
+                    loadUrl("https://lk.ssau.ru")
                 }
             }
         )

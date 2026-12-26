@@ -35,7 +35,7 @@ object NetworkClient {
     }
 
     val api: SsauApiService = Retrofit.Builder()
-        .baseUrl("https://ssau.ru")
+        .baseUrl("https://lk.ssau.ru")
         .client(getUnsafeOkHttpClient())
         .addConverterFactory(GsonConverterFactory.create())
         .build()

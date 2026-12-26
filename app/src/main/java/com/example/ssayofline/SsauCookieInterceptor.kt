@@ -13,6 +13,7 @@ class SsauCookieInterceptor: Interceptor {
 
         val requestBuilder=originalRequest.newBuilder()
             .addHeader("Accept","application/json")
+            .addHeader("X-Requested-With", "XMLHttpRequest")
             .addHeader("Referer","https://lk.ssau.ru")
         if(!cookies.isNullOrEmpty()){
 
