@@ -1,5 +1,6 @@
 package com.example.ssayofline
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebView
@@ -10,18 +11,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ssayofline.ui.theme.SSAYoflineTheme
@@ -32,10 +27,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SSAYoflineTheme {
+                var isLoggedIn by remember { mutableStateOf(false) }
+                var resultText by remember { mutableStateOf("Загружаем данные...") }
 
-                    var isLoggedIn by remember { mutableStateOf(false) }
-                    var resultText by remember { mutableStateOf("Загружаем данные...") }
-                LaunchedEffect(isLoggedIn){
+                LaunchedEffect(isLoggedIn) {
                     if (isLoggedIn) {
                         try {
                             val fluoro = NetworkClient.api.getFluorography(studentId = 1598712674)
@@ -45,10 +40,22 @@ class MainActivity : ComponentActivity() {
                                 groupId = 799360212
                             )
 
-                            resultText = "=== ФЛЮОРОГРАФИЯ ===\n${fluoro.body()}\n\n" +
-                                    "=== РАСПИСАНИЕ ===\n${timetable.body()}"
+                            val fluoroText = if (fluoro.isSuccessful) {
+                                fluoro.body().toString()
+                            } else {
+                                "Ошибка ${fluoro.code()}: ${fluoro.errorBody()?.string()}"
+                            }
+
+                            val timetableText = if (timetable.isSuccessful) {
+                                timetable.body().toString()
+                            } else {
+                                "Ошибка ${timetable.code()}: ${timetable.errorBody()?.string()}"
+                            }
+
+                            resultText = "=== ФЛЮОРОГРАФИЯ ===\n$fluoroText\n\n" +
+                                    "=== РАСПИСАНИЕ ===\n$timetableText"
                         } catch (e: Exception) {
-                            resultText = "Ошибка: ${e.message}"
+                            resultText = "Ошибка сети: ${e.message}"
                         }
                     }
                 }
@@ -59,6 +66,7 @@ class MainActivity : ComponentActivity() {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .systemBarsPadding()
                             .padding(16.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
@@ -70,45 +78,65 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
+    var currentUrl by remember { mutableStateOf("Загрузка страницы входа...") }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SSAYoflineTheme {
-        Greeting("Android")
-    }
-}
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+    ) {
+        // Полоска сверху, чтобы видеть, что браузер живой
+        Text(
+            text = currentUrl,
+            modifier = Modifier.padding(8.dp),
+            maxLines = 1
+        )
 
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { context ->
+                WebView(context).apply {
+                    // 1. Обязательно задаем размеры, иначе в Compose бывает белый экран
+                    layoutParams = android.view.ViewGroup.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
 
-@Composable
-fun SsauLoginWebView(onLoginSuccess: () -> Unit){
-    AndroidView(
-        modifier=Modifier.fillMaxSize(),
-        factory = {context->
-            WebView(context).apply{
-                settings.javaScriptEnabled=true
-                settings.domStorageEnabled=true
-                val cookieManager= CookieManager.getInstance()
-                cookieManager.setAcceptCookie(true)
-                cookieManager.setAcceptThirdPartyCookies(this, true)
-                webViewClient=object : WebViewClient(){
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        if(url!=null && !url.contains("/account/login")){
-                            cookieManager.flush()
-                            onLoginSuccess()
+                    val cookieManager = CookieManager.getInstance()
+                    cookieManager.setAcceptCookie(true)
+                    cookieManager.setAcceptThirdPartyCookies(this, true)
+
+                    webViewClient = object : WebViewClient() {
+                        // 2. Пропускаем сертификаты Минцифры на сайте вуза
+                        @SuppressLint("WebViewClientOnReceivedSslError")
+                        override fun onReceivedSslError(
+                            view: WebView?,
+                            handler: android.webkit.SslErrorHandler?,
+                            error: android.net.http.SslError?
+                        ) {
+                            handler?.proceed()
+                        }
+
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+                            if (url != null) {
+                                currentUrl = url
+                                // Если зашли в ЛК и это уже не страница логина
+                                if (url.startsWith("https://ssau.ru") && !url.contains("login")) {
+                                    cookieManager.flush()
+                                    onLoginSuccess()
+                                }
+                            }
                         }
                     }
+                    loadUrl("https://ssau.ru")
                 }
-                loadUrl("https://ssau.ru")
             }
-        }
-    )
+        )
+    }
 }
-
