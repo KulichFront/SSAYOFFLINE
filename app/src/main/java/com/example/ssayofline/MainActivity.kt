@@ -88,13 +88,6 @@ fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Полоска сверху, чтобы видеть, что браузер живой
-        Text(
-            text = currentUrl,
-            modifier = Modifier.padding(8.dp),
-            maxLines = 1
-        )
-
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
