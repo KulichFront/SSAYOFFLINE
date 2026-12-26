@@ -1,4 +1,6 @@
 package com.example.ssayofline.Data.Entity.Schedules
 
-class Conference {
-}
+data class Conference (
+    val Id : Int,
+    val Url: String
+)

@@ -1,4 +1,5 @@
 package com.example.ssayofline.Data.Entity.Schedules
 
-class LessonTeacher {
-}
+data class LessonTeacher(
+    val Id: Int
+)

@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.ssayofline.Data.Handlers.JsonSchedulesEntityMapper
 import com.example.ssayofline.ui.theme.SSAYoflineTheme
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
                             }
 
                             val timetableText = if (timetable.isSuccessful) {
+                                JsonSchedulesEntityMapper(timetable.body())
                                 timetable.body().toString()
                             } else {
                                 "Ошибка ${timetable.code()}: ${timetable.errorBody()?.string()}"
