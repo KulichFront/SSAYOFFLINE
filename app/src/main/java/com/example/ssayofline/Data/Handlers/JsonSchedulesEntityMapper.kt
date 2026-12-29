@@ -13,8 +13,23 @@ fun JsonSchedulesEntityMapper(
 
     val lessons = lessonJsonObject["lessons"].asJsonArray
 
-    lessons?.forEach { lesson ->
+    lessons?.forEach { lessonElement ->
 
+        val lesson = lessonElement.asJsonObject
 
+        /*val newLesson = LessonEntity(
+            Id = lesson["id"].asInt,
+            Type = LessonType.fromId(lesson["type"]?.asJsonObject["id"]?.asInt),
+            Week = ,
+            SubGroup = ,
+            Teacher = ,
+            BeginTime = ,
+            EndTime = ,
+            Discipline = ,
+            WeekDay = ,
+            Comment = ,
+            WeeklyDetail = ,
+            Conference =
+        )*/
     }
 }
