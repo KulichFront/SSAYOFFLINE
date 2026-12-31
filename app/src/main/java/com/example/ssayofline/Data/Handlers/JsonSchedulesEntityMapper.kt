@@ -17,6 +17,9 @@ fun JsonSchedulesEntityMapper(
 
         val lesson = lessonElement.asJsonObject
 
+
+
+
         /*val newLesson = LessonEntity(
             Id = lesson["id"].asInt,
             Type = LessonType.fromId(lesson["type"]?.asJsonObject["id"]?.asInt),
