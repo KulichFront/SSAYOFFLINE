@@ -17,9 +17,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ssayofline.Data.Handlers.JsonSchedulesEntityMapper
+import com.example.ssayofline.Data.UserPrefs
 import com.example.ssayofline.ui.theme.SSAYoflineTheme
 
 class MainActivity : ComponentActivity() {
@@ -29,26 +31,20 @@ class MainActivity : ComponentActivity() {
         setContent {
 
             SSAYoflineTheme {
+                var userPrefs =remember { UserPrefs(this) }
                 val initialCookies = CookieManager.getInstance().getCookie("https://lk.ssau.ru")
-                var isLoggedIn by remember { mutableStateOf(!initialCookies.isNullOrEmpty()) }
-
+                var isLoggedIn by remember { mutableStateOf(!initialCookies.isNullOrEmpty()  && userPrefs.groupId!=-1L)}
                 var resultText by remember { mutableStateOf("Загружаем данные...") }
 
                 LaunchedEffect(isLoggedIn) {
                     if (isLoggedIn) {
                         try {
-                            val fluoro = NetworkClient.api.getFluorography(studentId = 1598712674)
-                            val timetable = NetworkClient.api.getTimetable(
-                                yearId = 15,
-                                week = 12,
-                                groupId = 799360212
-                            )
 
-                            val fluoroText = if (fluoro.isSuccessful) {
-                                fluoro.body().toString()
-                            } else {
-                                "Ошибка ${fluoro.code()}: ${fluoro.errorBody()?.string()}"
-                            }
+                            val timetable = NetworkClient.api.getTimetable(
+                                yearId = userPrefs.yearId,
+                                week = userPrefs.weekId,
+                                groupId = userPrefs.groupId
+                            )
 
                             val timetableText = if (timetable.isSuccessful) {
                                 JsonSchedulesEntityMapper(timetable.body())
@@ -56,9 +52,12 @@ class MainActivity : ComponentActivity() {
                             } else {
                                 "Ошибка ${timetable.code()}: ${timetable.errorBody()?.string()}"
                             }
-
-                            resultText = "=== ФЛЮОРОГРАФИЯ ===\n$fluoroText\n\n" +
-                                    "=== РАСПИСАНИЕ ===\n$timetableText"
+                            if(timetable.code()==401){
+                                CookieManager.getInstance().removeAllCookies(null)
+                                CookieManager.getInstance().flush()
+                                isLoggedIn=false
+                            }
+                            resultText = "=== РАСПИСАНИЕ ===\n$timetableText"
                         } catch (e: Exception) {
                             resultText = "Ошибка сети: ${e.message}"
                         }
@@ -86,6 +85,8 @@ class MainActivity : ComponentActivity() {
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
+    val context = LocalContext.current
+    val userPrefs = remember { UserPrefs(context) }
     var currentUrl by remember { mutableStateOf("Загрузка страницы входа...") }
 
     Column(
@@ -124,8 +125,18 @@ fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
                             super.onPageFinished(view, url)
                             if (url != null) {
                                 currentUrl = url
-                                // Если зашли в ЛК и это уже не страница логина
-                                if (url.startsWith("https://lk.ssau.ru") && !url.substringBefore("?").contains("/login")) {
+                                if (url!=null && url.contains("lk.ssau.ru") && !url.substringBefore("?").contains("/login") && !url.contains("groupId=")) {
+                                    view?.loadUrl("https://lk.ssau.ru/schedule")
+                                    return
+                                }
+
+
+                                if(url.contains("groupId=")){
+                                    val uri = android.net.Uri.parse(url)
+                                    uri.getQueryParameter("groupId")?.toLongOrNull()?.let { userPrefs.groupId = it }
+                                    uri.getQueryParameter("year")?.toIntOrNull()?.let { userPrefs.yearId = it }
+                                    uri.getQueryParameter("week")?.toIntOrNull()?.let { userPrefs.weekId = it }
+
                                     cookieManager.flush()
                                     onLoginSuccess()
                                 }
@@ -133,7 +144,17 @@ fun SsauLoginWebView(onLoginSuccess: () -> Unit) {
                         }
                         override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                             super.doUpdateVisitedHistory(view, url, isReload)
-                            if (url != null && url.contains("lk.ssau.ru") && !url.substringBefore("?").contains("/login")) {
+                            if (url != null && url.contains("lk.ssau.ru") && !url.substringBefore("?").contains("/login") && !url.contains("groupId=")) {
+                                view?.loadUrl("https://lk.ssau.ru/schedule")
+                                return
+                            }
+
+                            if(url != null && url.contains("groupId=")){
+                                val uri = android.net.Uri.parse(url)
+                                uri.getQueryParameter("groupId")?.toLongOrNull()?.let { userPrefs.groupId = it }
+                                uri.getQueryParameter("year")?.toIntOrNull()?.let { userPrefs.yearId = it }
+                                uri.getQueryParameter("week")?.toIntOrNull()?.let { userPrefs.weekId = it }
+
                                 cookieManager.flush()
                                 onLoginSuccess()
                             }

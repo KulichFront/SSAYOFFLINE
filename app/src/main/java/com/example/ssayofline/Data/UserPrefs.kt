@@ -1,4 +1,4 @@
-package com.example.ssayofline.data
+package com.example.ssayofline.Data
 
 import android.content.Context
 

@@ -52,7 +52,7 @@ import com.example.ssayofline.Data.Entity.Schedules.WeekDay
 fun SheduleScreen(){
     var selectedTab by remember {mutableIntStateOf(0)}
     var weekCurrent by remember{mutableIntStateOf(12)}
-    var selectedDay by remember {mutableIntStateOf(1)}
+    var selectedDay by remember {mutableStateOf(WeekDay.Monday)}
     Column(
         Modifier
         .fillMaxSize()
@@ -181,24 +181,24 @@ fun WeekSelector(
 
 @Composable
 fun DaySelector(selectedDay: WeekDay,
-                onSelectedDay:(Int)->Unit){
+                onSelectedDay:(WeekDay)->Unit){
 
     val days = WeekDay.entries.filter { it!= WeekDay.Sunday }
     Row(modifier=Modifier.fillMaxWidth()
         .padding(horizontal = 16.dp, vertical = 6.dp)
     , horizontalArrangement =Arrangement.spacedBy(8.dp))
     {
-        days.forEach { (dayInt,dayTitle)->
+        days.forEach { day ->
             Box(modifier=Modifier.weight(1f)
                 .height(36.dp)
                 .clip(RoundedCornerShape(50.dp))
-                .background(if(dayInt==selectedDay) Color(0xFF1565C0) else Color(0xFFE8ECF2))
-                .clickable{onSelectedDay(dayInt)}
+                .background(if(day==selectedDay) Color(0xFF1565C0) else Color(0xFFE8ECF2))
+                .clickable{onSelectedDay(day)}
             ,contentAlignment = Alignment.Center)
             {
                 Text(
-                    text=dayTitle,
-                   color=if(selectedDay==dayInt) Color(0xFFFFFFFF) else Color(0xFF4B5563)
+                    text=day.getAbbreviationName().replaceFirstChar { it.uppercase() },
+                   color=if(selectedDay==day) Color(0xFFFFFFFF) else Color(0xFF4B5563)
                 )
             }
         }
