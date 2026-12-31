@@ -198,7 +198,8 @@ fun DaySelector(selectedDay: WeekDay,
             {
                 Text(
                     text=day.getAbbreviationName().replaceFirstChar { it.uppercase() },
-                   color=if(selectedDay==day) Color(0xFFFFFFFF) else Color(0xFF4B5563)
+                   color=if(selectedDay==day) Color(0xFFFFFFFF) else Color(0xFF4B5563),
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -207,15 +208,6 @@ fun DaySelector(selectedDay: WeekDay,
 
 
 
-
-@Composable
-fun LessonCard(
-    lesson: LessonEntity,
-    isCurrent: Boolean=false
-)
-{
-    
-}
 
 @Preview(showBackground = true, showSystemUi = true, device = PIXEL_6)
 @Composable
