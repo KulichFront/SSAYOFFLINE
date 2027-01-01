@@ -20,13 +20,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.ssayofline.Data.Database.AppContainer
 import com.example.ssayofline.Data.Handlers.JsonSchedulesEntityMapper
 import com.example.ssayofline.Data.UserPrefs
 import com.example.ssayofline.ui.theme.SSAYoflineTheme
 
 class MainActivity : ComponentActivity() {
+    lateinit var container: AppContainer
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        container = AppContainer(this)
+
         enableEdgeToEdge()
         setContent {
 
@@ -35,6 +41,7 @@ class MainActivity : ComponentActivity() {
                 val initialCookies = CookieManager.getInstance().getCookie("https://lk.ssau.ru")
                 var isLoggedIn by remember { mutableStateOf(!initialCookies.isNullOrEmpty()  && userPrefs.groupId!=-1L)}
                 var resultText by remember { mutableStateOf("Загружаем данные...") }
+
 
                 LaunchedEffect(isLoggedIn) {
                     if (isLoggedIn) {
@@ -47,7 +54,9 @@ class MainActivity : ComponentActivity() {
                             )
 
                             val timetableText = if (timetable.isSuccessful) {
-                                JsonSchedulesEntityMapper(timetable.body())
+                                JsonSchedulesEntityMapper(insertSchedulesDao =  container.insertSchedulesDao,
+                                                          lessonJson = timetable.body()
+                                )
                                 timetable.body().toString()
                             } else {
                                 "Ошибка ${timetable.code()}: ${timetable.errorBody()?.string()}"

@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.example.ssayofline.Data.Entity.Schedules.LessonEntity
 import com.example.ssayofline.Data.Entity.Schedules.LessonType
 import com.example.ssayofline.Data.Entity.Schedules.WeekDay
+import com.example.ssayofline.Data.Objects.LessonObject
 
 @Composable
 fun SearchTeacherScreen(){
@@ -144,7 +145,7 @@ fun TopBarSearch(
 
 @Composable
 fun LessonCard(
-    lesson: LessonEntity,
+    lesson: LessonObject,
     isCurrent: Boolean = false
 ) {
     val (typeText, badgeBgColor, badgeTextColor) = when (lesson.Type) {

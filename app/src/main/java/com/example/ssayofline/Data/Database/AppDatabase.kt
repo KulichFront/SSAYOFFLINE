@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
-import com.example.ssayofline.Data.Database.Dao.Schedules.SchedulesDao
+import com.example.ssayofline.Data.Database.Dao.Schedules.DeleteSchedulesDao
+import com.example.ssayofline.Data.Database.Dao.Schedules.GetSchedulesDao
+import com.example.ssayofline.Data.Database.Dao.Schedules.InsertSchedulesDao
+import com.example.ssayofline.Data.Database.Dao.Schedules.UpdateSchedulesDao
 import com.example.ssayofline.Data.Entity.Schedules.BuildingEntity
 import com.example.ssayofline.Data.Entity.Schedules.ConferenceEntity
 import com.example.ssayofline.Data.Entity.Schedules.DisciplineEntity
@@ -18,9 +21,12 @@ import com.example.ssayofline.Data.Entity.Schedules.StudentSubGroupEntity
     LessonEntity::class, LessonTeacherEntity::class, LessonTimeEntity::class,
     RoomEntity::class, StudentSubGroupEntity::class],
     version = 1,
-    exportSchema = true)
+    exportSchema = false)
 abstract class AppDatabase: RoomDatabase() {
-    abstract fun SchedulesDao(): SchedulesDao
+    abstract fun DeleteSchedulesDao(): DeleteSchedulesDao
+    abstract fun GetSchedulesDao(): GetSchedulesDao
+    abstract fun InsertSchedulesDao(): InsertSchedulesDao
+    abstract fun UpdateSchedulesDao(): UpdateSchedulesDao
 
     companion object{
         @Volatile

@@ -16,19 +16,19 @@ import com.example.ssayofline.Data.Entity.Schedules.StudentSubGroupEntity
 @Dao
 interface InsertSchedulesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertLesson(lessons: List<LessonEntity>): Long
+    fun InsertLesson(lessons: List<LessonEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertBuilding(buildings: List<BuildingEntity>): Long
+    fun InsertBuilding(buildings: List<BuildingEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertConference(buildings: List<ConferenceEntity>): Long
+    fun InsertConference(buildings: List<ConferenceEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertDiscipline(buildings: List<DisciplineEntity>): Long
+    fun InsertDiscipline(buildings: List<DisciplineEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertLessonTeacher(buildings: List<LessonTeacherEntity>): Long
+    fun InsertLessonTeacher(buildings: List<LessonTeacherEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertLessonTime(buildings: List<LessonTimeEntity>): Long
+    fun InsertLessonTime(buildings: List<LessonTimeEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertRoom(buildings: List<RoomEntity>): Long
+    fun InsertRoom(buildings: List<RoomEntity>): List<Long>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun InsertStudentGroup(buildings: List<StudentSubGroupEntity>): Long
+    fun InsertStudentGroup(buildings: List<StudentSubGroupEntity>): List<Long>
 }

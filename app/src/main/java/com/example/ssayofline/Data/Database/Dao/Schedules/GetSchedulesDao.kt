@@ -7,7 +7,38 @@ import com.example.ssayofline.Data.Objects.LessonObject
 @Dao
 interface GetSchedulesDao {
     @Query("""
-        SELECT * 
+       SELECT
+        lessons.Id,
+        lessons.Type,
+        lessons.Week,
+        lessons.IsOnline,
+        lessons.WeekDay,
+        lessons.Comment,
+        lessons.WeeklyDetail,
+    
+        buildings.Id AS building_Id,
+        buildings.Name AS building_Name,
+    
+        rooms.Id AS room_Id,
+        rooms.Name AS room_Name,
+    
+        studentSubGroups.Id AS subGroup_Id,
+    
+        lessonTeachers.Id AS teacher_Id,
+        lessonTeachers.Name AS teacher_Name,
+        lessonTeachers.State AS teacher_State,
+    
+        lessonTimes.Id AS time_Id,
+        lessonTimes.Name AS time_Name,
+        lessonTimes.beginTime AS time_beginTime,
+        lessonTimes.endTime AS time_endTime,
+    
+        disciplines.Id AS discipline_Id,
+        disciplines.Name AS discipline_Name,
+    
+        conferences.Id AS conference_Id,
+        conferences.Url AS conference_Url
+    
         FROM lessons
         LEFT JOIN buildings
             ON lessons.Building = buildings.Id
@@ -23,12 +54,45 @@ interface GetSchedulesDao {
             ON lessons.Room = rooms.Id
         LEFT JOIN studentSubGroups
             ON lessons.SubGroup = studentSubGroups.Id
-        WHERE Week = week AND WeekDay = weekday
+        
+        WHERE lessons.Week = :week
+        AND lessons.WeekDay = :weekday
     """)
     fun getLessonObjectForWeekWeekday(week:Int,weekday: Int): List<LessonObject>
 
     @Query("""
-        SELECT * 
+       SELECT
+        lessons.Id,
+        lessons.Type,
+        lessons.Week,
+        lessons.IsOnline,
+        lessons.WeekDay,
+        lessons.Comment,
+        lessons.WeeklyDetail,
+    
+        buildings.Id AS building_Id,
+        buildings.Name AS building_Name,
+    
+        rooms.Id AS room_Id,
+        rooms.Name AS room_Name,
+    
+        studentSubGroups.Id AS subGroup_Id,
+    
+        lessonTeachers.Id AS teacher_Id,
+        lessonTeachers.Name AS teacher_Name,
+        lessonTeachers.State AS teacher_State,
+    
+        lessonTimes.Id AS time_Id,
+        lessonTimes.Name AS time_Name,
+        lessonTimes.beginTime AS time_beginTime,
+        lessonTimes.endTime AS time_endTime,
+    
+        disciplines.Id AS discipline_Id,
+        disciplines.Name AS discipline_Name,
+    
+        conferences.Id AS conference_Id,
+        conferences.Url AS conference_Url
+    
         FROM lessons
         LEFT JOIN buildings
             ON lessons.Building = buildings.Id
@@ -44,7 +108,8 @@ interface GetSchedulesDao {
             ON lessons.Room = rooms.Id
         LEFT JOIN studentSubGroups
             ON lessons.SubGroup = studentSubGroups.Id
-        WHERE Week = week 
+        
+        WHERE lessons.Week = :week
     """)
     fun getLessonObjectForWeek(week:Int): List<LessonObject>
 }

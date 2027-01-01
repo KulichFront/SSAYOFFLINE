@@ -1,15 +1,14 @@
 package com.example.ssayofline.Data.Handlers
 
-import com.example.ssayofline.Data.Database.Dao.Schedules.SchedulesDao
-import com.example.ssayofline.Data.Entity.Schedules.LessonEntity
+import com.example.ssayofline.Data.Database.Dao.Schedules.InsertSchedulesDao
 import com.google.gson.JsonElement
 
 fun JsonSchedulesEntityMapper(
-    SchedulesDao: SchedulesDao,
+    insertSchedulesDao: InsertSchedulesDao,
     lessonJson: JsonElement?
 ) {
     if (lessonJson == null) return
-    val ScheduleHandler = ScheduleEntitiesHandler(SchedulesDao)
+    val ScheduleHandler = ScheduleEntitiesHandler(insertSchedulesDao)
 
     val lessonJsonObject = lessonJson.asJsonObject
 

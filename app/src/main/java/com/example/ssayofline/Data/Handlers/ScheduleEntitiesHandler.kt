@@ -1,7 +1,7 @@
 package com.example.ssayofline.Data.Handlers
 
 import androidx.room3.Transaction
-import com.example.ssayofline.Data.Database.Dao.Schedules.SchedulesDao
+import com.example.ssayofline.Data.Database.Dao.Schedules.InsertSchedulesDao
 import com.example.ssayofline.Data.Entity.Schedules.BuildingEntity
 import com.example.ssayofline.Data.Entity.Schedules.ConferenceEntity
 import com.example.ssayofline.Data.Entity.Schedules.DisciplineEntity
@@ -12,7 +12,7 @@ import com.example.ssayofline.Data.Entity.Schedules.RoomEntity
 import com.example.ssayofline.Data.Entity.Schedules.StudentSubGroupEntity
 
 class ScheduleEntitiesHandler(
-    private val schedulesDao: SchedulesDao
+    private val insertDao: InsertSchedulesDao
 ) {
     private var _buildingAppendList:        MutableMap<Int, BuildingEntity> = mutableMapOf<Int, BuildingEntity>()
     private var _conferenceAppendList:      MutableMap<Int, ConferenceEntity>  = mutableMapOf<Int, ConferenceEntity>()
@@ -58,8 +58,6 @@ class ScheduleEntitiesHandler(
 
     @Transaction
     fun saveData() {
-        val insertDao = schedulesDao.InsertSchedulesDao()
-
         val buildings = _buildingAppendList.values
         insertDao.InsertBuilding(buildings.toList())
 
