@@ -1,13 +1,15 @@
 package com.example.ssayofline.Data.Handlers
 
+import com.example.ssayofline.Data.Database.Dao.Schedules.SchedulesDao
 import com.example.ssayofline.Data.Entity.Schedules.LessonEntity
 import com.google.gson.JsonElement
 
 fun JsonSchedulesEntityMapper(
+    SchedulesDao: SchedulesDao,
     lessonJson: JsonElement?
 ) {
     if (lessonJson == null) return
-    var lessonsObjectsArray = mutableListOf<LessonEntity>()
+    val ScheduleHandler = ScheduleEntitiesHandler(SchedulesDao)
 
     val lessonJsonObject = lessonJson.asJsonObject
 
@@ -16,7 +18,7 @@ fun JsonSchedulesEntityMapper(
     lessons?.forEach { lessonElement ->
 
         val lesson = lessonElement.asJsonObject
-
+        ScheduleHandler
 
 
 
@@ -35,4 +37,6 @@ fun JsonSchedulesEntityMapper(
             Conference =
         )*/
     }
+
+    ScheduleHandler.saveData()
 }
